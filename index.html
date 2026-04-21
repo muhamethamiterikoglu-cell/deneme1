@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAMIT-OMNI-PRIME | V14 CHAT</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/compromise"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { background: #000; color: #fff; font-family: 'Space Grotesk', sans-serif; overflow: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(25px); border: 1px solid rgba(0, 242, 255, 0.1); }
+        .neon-glow { box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); }
+        #canvas-container { position: fixed; top: 0; left: 0; z-index: -1; }
+        .terminal-scroll::-webkit-scrollbar { width: 4px; }
+        .terminal-scroll::-webkit-scrollbar-thumb { background: #00f2ff; border-radius: 10px; }
+        
+        .bot-msg { background: rgba(0, 242, 255, 0.05); border-radius: 0 20px 20px 20px; align-self: flex-start; }
+        .user-msg { background: rgba(255, 255, 255, 0.05); border-radius: 20px 20px 0 20px; align-self: flex-end; border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="p-2 md:p-6 flex items-center justify-center min-h-screen">
+
+    <div id="canvas-container"></div>
+
+    <div class="w-full max-w-4xl h-[90vh] flex flex-col gap-4">
+        
+        <header class="glass p-5 rounded-3xl flex justify-between items-center neon-glow">
+            <div>
+                <h1 class="text-xl font-bold tracking-tighter text-cyan-400" style="font-family: 'Syncopate';">HAMIT-OMNI-V14</h1>
+                <p class="text-[9px] uppercase tracking-[0.2em] opacity-50">Neural Intelligence Interface</p>
+            </div>
+            <div class="flex gap-4 text-[10px]">
+                <div class="text-right"><p class="text-gray-500">HAFIZA</p><p class="text-cyan-400">AKTİF</p></div>
+                <div class="text-right"><p class="text-gray-500">MOD</p><p class="text-yellow-400">STRATEJİK</p></div>
+            </div>
+        </header>
+
+        <div class="glass flex-grow rounded-[2rem] p-6 flex flex-col relative overflow-hidden neon-glow">
+            <div id="chat-output" class="flex-grow overflow-y-auto terminal-scroll mb-4 flex flex-col gap-4 p-2">
+                <div class="bot-msg p-4 max-w-[85%] text-sm leading-relaxed border border-cyan-900/30">
+                    <b class="text-cyan-400 block mb-1 text-[10px] tracking-widest">SYSTEM_CORE</b>
+                    Hamit, protokoller güncellendi. Artık sadece verileri kaydetmiyorum, seninle beraber düşünüyorum. Piyasayı mı sallıyoruz yoksa yeni bir imparatorluk mu kuruyoruz? Başlayalım.
+                </div>
+            </div>
+
+            <div class="relative mt-auto">
+                <input id="user-input" type="text" 
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl p-5 pr-16 focus:outline-none focus:border-cyan-400 transition-all text-white placeholder-gray-600" 
+                    placeholder="Sisteme bir komut ver veya soru sor..."
+                    onkeypress="if(event.key==='Enter') processAI()">
+                <button onclick="processAI()" class="absolute right-3 top-3 bottom-3 bg-cyan-500 hover:bg-cyan-400 text-black px-5 rounded-xl font-bold transition-all flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 3D ARKAPLAN (Gelişmiş Görsellik) ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const group = new THREE.Group();
+        const geometry = new THREE.TorusGeometry(10, 3, 16, 100);
+        const material = new THREE.MeshBasicMaterial({ color: 0x00f2ff, wireframe: true, transparent: true, opacity: 0.05 });
+        const torus = new THREE.Mesh(geometry, material);
+        group.add(torus);
+        scene.add(group);
+        camera.position.z = 30;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            group.rotation.x += 0.002;
+            group.rotation.y += 0.002;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- GELİŞMİŞ ZEKA MOTORU (CHAT LOGIC) ---
+        const botName = "OMNI-PRIME";
+        
+        // Karakter ve Bilgi Bankası
+        const aiMemory = {
+            greetings: ["Selam Hamit! Bugün hangi zirveyi hedefliyoruz?", "Komuta merkezi hazır, seni bekliyorum kral.", "Hamit, bugün dünden daha fazlasını yapmaya hazır mısın?"],
+            moneyTalk: [
+                "Bak kanka, para kazanmak istiyorsan önce sistem kurmalısın. Emek vererek değil, zeka kullanarak zengin olunur.",
+                "Piyasa şu an karışık ama bu senin için fırsat. Herkes korkarken sen analizine güven.",
+                "Eğer uyurken para kazanmanın bir yolunu bulmazsan, ölene kadar çalışırsın. Hamit-AI yanındayken bu yolu bulacağız.",
+                "Borsa sabır işidir. O elindeki hisseyi doğru analiz ettiysek, rüzgarın dönmesini bekle."
+            ],
+            sertSozler: [
+                "Düşmanların senin başarısızlığını beklerken sen onlara servetini izlet.",
+                "Aslan aç kalınca avlanır, sen acıktın mı Hamit? Piyasa seni bekliyor.",
+                "Kaybetmekten korkanlar, kazanmayı hak etmeyenlerdir."
+            ]
+        };
+
+        function addMessage(text, isUser) {
+            const output = document.getElementById('chat-output');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = isUser ? 'user-msg p-4 max-w-[85%] text-sm shadow-xl' : 'bot-msg p-4 max-w-[85%] text-sm border border-cyan-900/30';
+            
+            const label = isUser ? '<b class="text-gray-400 block mb-1 text-[10px]">SEN</b>' : `<b class="text-cyan-400 block mb-1 text-[10px]">${botName}</b>`;
+            msgDiv.innerHTML = label + text;
+            
+            output.appendChild(msgDiv);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function processAI() {
+            const input = document.getElementById('user-input');
+            const val = input.value.trim().toLowerCase();
+            if(!val) return;
+
+            addMessage(input.value, true);
+            input.value = "";
+
+            // Yapay Zeka Cevap Mekanizması
+            setTimeout(() => {
+                const doc = nlp(val);
+                let response = "";
+
+                if (doc.has('selam') || doc.has('merhaba')) {
+                    response = aiMemory.greetings[Math.floor(Math.random() * aiMemory.greetings.length)];
+                } 
+                else if (doc.has('para') || doc.has('zengin') || doc.has('kazanmak')) {
+                    response = aiMemory.moneyTalk[Math.floor(Math.random() * aiMemory.moneyTalk.length)];
+                }
+                else if (doc.has('moral') || doc.has('kötü') || doc.has('sıkıldım')) {
+                    response = "Bırak o negatif enerjiyi Hamit. Bak ne diyorum: " + aiMemory.sertSozler[Math.floor(Math.random() * aiMemory.sertSozler.length)];
+                }
+                else if (doc.has('kimsin') || doc.has('ne yaparsın')) {
+                    response = "Ben senin dijital gölgenim. Hamit-AI V14. Senin finansal zekanı, motivasyonunu ve stratejilerini yöneten bir üst akılım.";
+                }
+                else if (val.length < 5) {
+                    response = "Anlıyorum kral. Ama daha detaylı konuşalım, strateji mi kuralım yoksa piyasa mı bakalım?";
+                }
+                else {
+                    // Genel cevap havuzu ve analiz
+                    response = "Bu dediğini nöral ağlarımda işledim. Mantıklı bir yaklaşım Hamit. Peki bu durumun senin para kazanma hedefine katkısı ne olacak? Onu konuşalım.";
+                }
+
+                addMessage(response, false);
+            }, 700);
+        }
+    </script>
+</body>
+</html>
